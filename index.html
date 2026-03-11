@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JobRadar — AI Job Search Agent</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700;800&family=Instrument+Sans:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --ink: #0d0d14;
+  --paper: #f5f3ee;
+  --paper2: #eceae3;
+  --rule: #d8d4ca;
+  --accent: #e8500a;
+  --accent2: #2a5bd7;
+  --accent3: #1a9e5c;
+  --text: #1a1a24;
+  --sub: #6b6860;
+  --card: #faf9f6;
+  --shadow: rgba(13,13,20,0.08);
+}
+
+body {
+  background: var(--paper);
+  color: var(--text);
+  font-family: 'Instrument Sans', sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+/* Grain overlay */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 999;
+  opacity: 0.5;
+}
+
+.page { max-width: 980px; margin: 0 auto; padding: 0 24px 100px; }
+
+/* ── Header ── */
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 36px 0 52px;
+  border-bottom: 2px solid var(--ink);
+  margin-bottom: 52px;
+}
+
+.logo {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.logo-word {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 800;
+  font-size: 26px;
+  letter-spacing: -1px;
+  color: var(--ink);
+}
+
+.logo-word em {
+  font-style: normal;
+  color: var(--accent);
+}
+
+.logo-sub {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--sub);
+  letter-spacing: 0.3px;
+  border-left: 2px solid var(--rule);
+  padding-left: 10px;
+}
+
+.tag {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  border: 1.5px solid var(--ink);
+  padding: 5px 12px;
+  border-radius: 2px;
+  color: var(--ink);
+}
+
+/* ── Hero ── */
+.hero {
+  margin-bottom: 48px;
+}
+
+.hero h1 {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: clamp(36px, 6vw, 64px);
+  font-weight: 800;
+  line-height: 1.0;
+  letter-spacing: -2px;
+  margin-bottom: 16px;
+  color: var(--ink);
+}
+
+.hero h1 .line2 {
+  color: var(--accent);
+  display: block;
+}
+
+.hero p {
+  color: var(--sub);
+  font-size: 16px;
+  max-width: 500px;
+  line-height: 1.6;
+  font-style: italic;
+}
+
+/* ── Section ── */
+.section {
+  margin-bottom: 36px;
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.section-num {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 1px;
+  min-width: 24px;
+}
+
+.section-title {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.section-line {
+  flex: 1;
+  height: 1px;
+  background: var(--rule);
+}
+
+/* ── Form fields ── */
+.field-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.field-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.field { display: flex; flex-direction: column; gap: 6px; }
+
+.field label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--sub);
+}
+
+.field input, .field select {
+  background: var(--card);
+  border: 1.5px solid var(--rule);
+  color: var(--text);
+  padding: 11px 14px;
+  border-radius: 6px;
+  font-family: 'Instrument Sans', sans-serif;
+  font-size: 14px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  outline: none;
+  width: 100%;
+  -webkit-appearance: none;
+}
+
+.field input:focus, .field select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(232,80,10,0.1);
+}
+
+.field input::placeholder { color: #b5b2aa; }
+
+/* ── Platform grid ── */
+.platform-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.platform-card {
+  position: relative;
+  cursor: pointer;
+  border-radius: 8px;
+  transition: all 0.15s;
+}
+
+.platform-card input[type=checkbox] { display: none; }
+
+.platform-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px;
+  border: 1.5px solid var(--rule);
+  border-radius: 8px;
+  background: var(--card);
+  transition: all 0.15s;
+  user-select: none;
+}
+
+.platform-card input:checked + .platform-inner {
+  border-color: var(--accent);
+  background: #fff7f4;
+  box-shadow: 0 2px 12px rgba(232,80,10,0.12);
+}
+
+.platform-name {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.platform-url {
+  font-size: 11px;
+  color: var(--sub);
+}
+
+.platform-check {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--rule);
+  border-radius: 4px;
+  background: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  transition: all 0.15s;
+}
+
+.platform-card input:checked ~ .platform-check {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+}
+
+/* ── Resume zone ── */
+.resume-zone {
+  border: 2px dashed var(--rule);
+  border-radius: 8px;
+  padding: 32px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: var(--card);
+  position: relative;
+}
+
+.resume-zone:hover, .resume-zone.drag {
+  border-color: var(--accent);
+  background: #fff7f4;
+}
+
+.resume-zone input[type=file] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 0;
+}
+
+.resume-icon { font-size: 36px; margin-bottom: 10px; display: block; }
+
+.resume-zone p {
+  color: var(--sub);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.resume-zone strong { color: var(--text); }
+
+.resume-status {
+  margin-top: 14px;
+  padding: 12px 16px;
+  background: #f0faf5;
+  border: 1.5px solid #b6e8d0;
+  border-radius: 6px;
+  font-size: 13px;
+  color: var(--accent3);
+  display: none;
+  text-align: left;
+}
+
+.resume-status.show { display: block; }
+
+.resume-status .kw-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.kw {
+  background: rgba(26,158,92,0.1);
+  border: 1px solid rgba(26,158,92,0.25);
+  color: var(--accent3);
+  font-size: 11px;
+  font-weight: 500;
+  padding: 3px 9px;
+  border-radius: 3px;
+}
+
+/* ── Error ── */
+.error {
+  background: #fff3f0;
+  border: 1.5px solid #f7c4b4;
+  border-radius: 6px;
+  padding: 12px 16px;
+  font-size: 13px;
+  color: var(--accent);
+  margin-top: 12px;
+  display: none;
+}
+.error.show { display: block; }
+
+/* ── Search button ── */
+.btn-wrap { margin-top: 28px; }
+
+.btn-search {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  background: var(--ink);
+  color: var(--paper);
+  border: none;
+  border-radius: 8px;
+  padding: 18px 24px;
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  transition: all 0.15s;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-search::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  transform: translateX(-100%);
+  transition: transform 0.3s ease;
+}
+
+.btn-search:hover::before { transform: translateX(0); }
+.btn-search span { position: relative; z-index: 1; }
+.btn-search:hover { box-shadow: 0 6px 24px rgba(232,80,10,0.25); }
+.btn-search:active { transform: scale(0.99); }
+.btn-search:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* ── Results ── */
+.results-section { display: none; margin-top: 52px; }
+.results-section.show { display: block; }
+
+.results-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: 18px;
+  border-bottom: 2px solid var(--ink);
+  margin-bottom: 28px;
+}
+
+.results-title {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.results-title span { color: var(--accent); }
+
+.results-sub { font-size: 13px; color: var(--sub); font-style: italic; }
+
+/* Platform group */
+.platform-group { margin-bottom: 36px; }
+
+.platform-group-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.platform-label {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.open-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--ink);
+  color: var(--paper);
+  border: none;
+  padding: 8px 18px;
+  border-radius: 4px;
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.15s;
+}
+
+.open-btn:hover { background: var(--accent); }
+
+.open-all-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--accent);
+  color: white;
+  border: none;
+  padding: 10px 22px;
+  border-radius: 4px;
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+  margin-bottom: 32px;
+  text-decoration: none;
+}
+
+.open-all-btn:hover { background: #c4400a; box-shadow: 0 4px 16px rgba(232,80,10,0.3); }
+
+/* Query display */
+.query-display {
+  background: var(--ink);
+  color: #7effd4;
+  border-radius: 6px;
+  padding: 14px 18px;
+  font-family: 'Courier New', monospace;
+  font-size: 12px;
+  line-height: 1.6;
+  word-break: break-all;
+  flex: 1;
+}
+
+.query-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--sub);
+  margin-bottom: 8px;
+}
+
+.platform-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px;
+  background: var(--card);
+  border: 1.5px solid var(--rule);
+  border-radius: 8px;
+  margin-bottom: 10px;
+  transition: border-color 0.15s;
+}
+
+.platform-row:hover { border-color: var(--accent); }
+
+.platform-row-info { flex: 1; min-width: 0; }
+.platform-row-name {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+
+
+/* Loading */
+.loader { display: none; text-align: center; padding: 32px 0; }
+.loader.show { display: block; }
+.loader p { color: var(--sub); font-style: italic; font-size: 14px; }
+
+/* Resume parsing loader */
+.parsing { 
+  display: flex; align-items: center; gap: 10px;
+  background: #fffbf0; border: 1.5px solid #f5e0b0;
+  border-radius: 6px; padding: 12px 16px;
+  font-size: 13px; color: #8a6500;
+  margin-top: 12px; display: none;
+}
+.parsing.show { display: flex; }
+
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+.pulse-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: #f5c500; animation: pulse 1s infinite;
+}
+
+/* Tips box */
+.tip-box {
+  background: #f0f4ff;
+  border: 1.5px solid #c5d0f0;
+  border-radius: 6px;
+  padding: 14px 18px;
+  font-size: 13px;
+  color: var(--accent2);
+  margin-top: 16px;
+  line-height: 1.6;
+}
+
+.tip-box strong { display: block; margin-bottom: 4px; font-family: 'Bricolage Grotesque', sans-serif; }
+
+/* Responsive */
+@media (max-width: 700px) {
+  .field-grid { grid-template-columns: 1fr 1fr; }
+  .platform-grid { grid-template-columns: 1fr 1fr; }
+  .hero h1 { font-size: 40px; }
+  .field-grid-2 { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 480px) {
+  .field-grid { grid-template-columns: 1fr; }
+  .platform-grid { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <div class="logo">
+      <div class="logo-word">Job<em>Radar</em></div>
+      <div class="logo-sub">AI Search Agent</div>
+    </div>
+    <div class="tag">Free · No Login</div>
+  </header>
+
+  <div class="hero">
+    <h1>Search smarter.<span class="line2">Apply faster.</span></h1>
+    <p>Build precision Google search queries across every major job platform — instantly, for free, with no API limits.</p>
+  </div>
+
+  <!-- ── STEP 1: Role & Location ── -->
+  <div class="section">
+    <div class="section-head">
+      <span class="section-num">01</span>
+      <span class="section-title">What are you looking for?</span>
+      <div class="section-line"></div>
+    </div>
+    <div class="field-grid">
+      <div class="field">
+        <label>Job Role / Title</label>
+        <input type="text" id="jobRole" placeholder="e.g. Supply Chain Analyst">
+      </div>
+      <div class="field">
+        <label>Location</label>
+        <input type="text" id="location" placeholder="e.g. Pune, Mumbai, Remote">
+      </div>
+      <div class="field">
+        <label>Additional Keywords</label>
+        <input type="text" id="keywords" placeholder="e.g. Kinaxis, SAP, FMCG">
+      </div>
+    </div>
+    <div class="field-grid-2">
+      <div class="field">
+        <label>Experience Level</label>
+        <select id="expLevel">
+          <option value="">Any Level</option>
+          <option value="fresher">Fresher</option>
+          <option value="internship">Internship</option>
+          <option value="MBA">MBA</option>
+          <option value="1-3 years experience">1–3 Years</option>
+          <option value="3-5 years experience">3–5 Years</option>
+          <option value="5+ years experience">5+ Years</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Posted Within</label>
+        <select id="timeFilter">
+          <option value="qdr:h">Past Hour</option>
+          <option value="qdr:d" selected>Past 24 Hours</option>
+          <option value="qdr:w">Past Week</option>
+          <option value="qdr:m">Past Month</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── STEP 2: Platforms ── -->
+  <div class="section">
+    <div class="section-head">
+      <span class="section-num">02</span>
+      <span class="section-title">Select Platforms</span>
+      <div class="section-line"></div>
+      <button id="selectAllBtn" onclick="toggleSelectAll()" style="flex-shrink:0;background:none;border:1.5px solid var(--rule);color:var(--sub);padding:4px 12px;border-radius:4px;font-size:12px;font-weight:600;cursor:pointer;font-family:'Instrument Sans',sans-serif;">Deselect All</button>
+    </div>
+    <div class="platform-grid">
+      <label class="platform-card">
+        <input type="checkbox" value="linkedin.com/jobs" data-label="LinkedIn" checked>
+        <div class="platform-inner">
+          <div class="platform-name">LinkedIn</div>
+          <div class="platform-url">linkedin.com/jobs</div>
+        </div>
+        <div class="platform-check">✓</div>
+      </label>
+      <label class="platform-card">
+        <input type="checkbox" value="naukri.com" data-label="Naukri" checked>
+        <div class="platform-inner">
+          <div class="platform-name">Naukri</div>
+          <div class="platform-url">naukri.com</div>
+        </div>
+        <div class="platform-check">✓</div>
+      </label>
+      <label class="platform-card">
+        <input type="checkbox" value="indeed.com" data-label="Indeed" checked>
+        <div class="platform-inner">
+          <div class="platform-name">Indeed</div>
+          <div class="platform-url">indeed.com</div>
+        </div>
+        <div class="platform-check">✓</div>
+      </label>
+      <label class="platform-card">
+        <input type="checkbox" value="internshala.com" data-label="Internshala" checked>
+        <div class="platform-inner">
+          <div class="platform-name">Internshala</div>
+          <div class="platform-url">internshala.com</div>
+        </div>
+        <div class="platform-check">✓</div>
+      </label>
+      <label class="platform-card">
+        <input type="checkbox" value="glassdoor.com" data-label="Glassdoor">
+        <div class="platform-inner">
+          <div class="platform-name">Glassdoor</div>
+          <div class="platform-url">glassdoor.com</div>
+        </div>
+        <div class="platform-check">✓</div>
+      </label>
+      <label class="platform-card">
+        <input type="checkbox" value="wellfound.com" data-label="Wellfound">
+        <div class="platform-inner">
+          <div class="platform-name">Wellfound</div>
+          <div class="platform-url">wellfound.com</div>
+        </div>
+        <div class="platform-check">✓</div>
+      </label>
+      <label class="platform-card">
+        <input type="checkbox" value="shine.com" data-label="Shine">
+        <div class="platform-inner">
+          <div class="platform-name">Shine</div>
+          <div class="platform-url">shine.com</div>
+        </div>
+        <div class="platform-check">✓</div>
+      </label>
+      <label class="platform-card">
+        <input type="checkbox" value="iimjobs.com" data-label="IIMJobs">
+        <div class="platform-inner">
+          <div class="platform-name">IIMJobs</div>
+          <div class="platform-url">iimjobs.com</div>
+        </div>
+        <div class="platform-check">✓</div>
+      </label>
+    </div>
+  </div>
+
+  <!-- ── STEP 3: Resume ── -->
+  <div class="section">
+    <div class="section-head">
+      <span class="section-num">03</span>
+      <span class="section-title">Resume — Auto-fill Keywords (Optional)</span>
+      <div class="section-line"></div>
+    </div>
+    <div class="resume-zone" id="resumeZone">
+      <input type="file" id="resumeFile" accept=".txt,.pdf">
+      <span class="resume-icon">📄</span>
+      <p><strong>Drop your resume here</strong> or click to browse<br>
+      AI extracts your skills & auto-fills keywords above · Supports PDF, TXT</p>
+    </div>
+    <div class="parsing" id="parsing">
+      <div class="pulse-dot"></div>
+      Parsing resume with AI...
+    </div>
+    <div class="resume-status" id="resumeStatus">
+      <strong style="font-family:'Bricolage Grotesque',sans-serif;font-size:13px;">✓ Keywords extracted from your resume</strong>
+      <div class="kw-wrap" id="kwWrap"></div>
+    </div>
+    <div class="error" id="resumeError"></div>
+  </div>
+
+  <div class="error" id="mainError"></div>
+
+  <div class="btn-wrap">
+    <button class="btn-search" id="searchBtn" onclick="buildSearches()">
+      <span>⚡ Generate Search Links</span>
+    </button>
+  </div>
+
+  <!-- ── RESULTS ── -->
+  <div class="results-section" id="results">
+    <div class="results-top">
+      <div>
+        <div class="results-title">Ready — <span id="linkCount">0</span> search links</div>
+        <div class="results-sub" id="resultsSub"></div>
+      </div>
+    </div>
+
+    <div class="tip-box">
+      <strong>💡 How to use</strong>
+      Click "Open in Google" for each platform, or "Open All Tabs" to launch everything at once. Google will show the latest matching job posts — change the time filter on Google to narrow further.
+    </div>
+
+    <br>
+    <button class="open-all-btn" id="openAllBtn" onclick="openAll()">
+      ↗ Open All Tabs at Once
+    </button>
+
+    <div id="platformRows"></div>
+  </div>
+
+</div>
+
+<script>
+// ─── State ─────────────────────────────────────────────
+let resumeKeywords = [];
+let searchLinks = [];
+
+// ─── Build Google search URL ────────────────────────────
+function buildGoogleUrl(role, location, exp, keywords, jobType, site, tbs) {
+  let parts = [];
+
+  if (role) parts.push(`"${role}"`);
+  if (location) parts.push(`"${location}"`);
+  if (exp) parts.push(`"${exp}"`);
+
+  // Extra keywords (manual + resume)
+  const allKw = [];
+  if (keywords) keywords.split(',').map(k => k.trim()).filter(Boolean).forEach(k => allKw.push(k));
+  if (resumeKeywords.length > 0) resumeKeywords.slice(0, 5).forEach(k => allKw.push(k));
+
+  // Deduplicate
+  const unique = [...new Set(allKw)];
+  if (unique.length > 0) {
+    if (unique.length === 1) {
+      parts.push(`"${unique[0]}"`);
+    } else {
+      parts.push(`(${unique.map(k => `"${k}"`).join(' OR ')})`);
+    }
+  }
+
+  parts.push(`site:${site}`);
+
+  const q = parts.join(' AND ');
+  const params = new URLSearchParams({ q, tbs });
+  return `https://www.google.com/search?${params.toString()}`;
+}
+
+// ─── Main: build search links ────────────────────────────
+function buildSearches() {
+  const role = document.getElementById('jobRole').value.trim();
+  const location = document.getElementById('location').value.trim();
+  const exp = document.getElementById('expLevel').value;
+  const keywords = document.getElementById('keywords').value.trim();
+  const tbs = document.getElementById('timeFilter').value;
+
+  const mainError = document.getElementById('mainError');
+  mainError.classList.remove('show');
+
+  if (!role && !keywords && resumeKeywords.length === 0) {
+    mainError.textContent = '⚠ Please enter a Job Role, Keywords, or upload a resume first.';
+    mainError.classList.add('show');
+    return;
+  }
+
+  const platforms = Array.from(document.querySelectorAll('.platform-grid input[type=checkbox]:checked'));
+  if (platforms.length === 0) {
+    mainError.textContent = '⚠ Select at least one platform.';
+    mainError.classList.add('show');
+    return;
+  }
+
+  searchLinks = platforms.map(p => ({
+    site: p.value,
+    label: p.dataset.label,
+    url: buildGoogleUrl(role, location, exp, keywords, '', p.value, tbs)
+  }));
+
+  renderResults(role, location, tbs);
+}
+
+function timeLabel(tbs) {
+  return { 'qdr:h': 'past hour', 'qdr:d': 'past 24h', 'qdr:w': 'past week', 'qdr:m': 'past month' }[tbs] || '';
+}
+
+function renderResults(role, location, tbs) {
+  document.getElementById('linkCount').textContent = searchLinks.length;
+  document.getElementById('resultsSub').textContent =
+    `"${role || 'all roles'}"${location ? ' · ' + location : ''} · ${timeLabel(tbs)}`;
+
+  const rows = document.getElementById('platformRows');
+  rows.innerHTML = '';
+
+  searchLinks.forEach(({ site, label, url }) => {
+    const row = document.createElement('div');
+    row.className = 'platform-row';
+    row.innerHTML = `
+      <div class="platform-row-info">
+        <div class="platform-row-name">${label}</div>
+        <div class="platform-url" style="font-size:12px;color:var(--sub);margin-top:2px;">${site}</div>
+      </div>
+      <a class="open-btn" href="${url}" target="_blank" rel="noopener">Open in Google ↗</a>
+    `;
+    rows.appendChild(row);
+  });
+
+  document.getElementById('results').classList.add('show');
+  document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function openAll() {
+  searchLinks.forEach(({ url }) => window.open(url, '_blank'));
+}
+
+// ─── Resume parsing via Claude API ────────────────────────
+async function parseResume(text) {
+  document.getElementById('parsing').classList.add('show');
+  document.getElementById('resumeStatus').classList.remove('show');
+  document.getElementById('resumeError').classList.remove('show');
+
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{
+          role: 'user',
+          content: `Extract the most relevant job-search keywords from this resume. Include: skills, tools, technologies, domains, certifications, job titles, and industries. Focus on terms useful for filtering job listings.
+
+Return ONLY a JSON array of strings. Max 20 items. Example: ["Supply Chain", "MBA", "Kinaxis", "SAP", "Operations Management"]
+
+No markdown, no explanation, just the JSON array.
+
+Resume:
+${text.slice(0, 4000)}`
+        }]
+      })
+    });
+
+    const data = await resp.json();
+    if (data.error) throw new Error(data.error.message);
+
+    const raw = data.content?.[0]?.text || '[]';
+    const clean = raw.replace(/```json|```/g, '').trim();
+    resumeKeywords = JSON.parse(clean);
+
+    // Auto-fill keywords field
+    const kwField = document.getElementById('keywords');
+    if (!kwField.value.trim()) {
+      kwField.value = resumeKeywords.slice(0, 5).join(', ');
+    }
+
+    // Render tags
+    const wrap = document.getElementById('kwWrap');
+    wrap.innerHTML = resumeKeywords.map(k => `<span class="kw">${k}</span>`).join('');
+    document.getElementById('resumeStatus').classList.add('show');
+
+  } catch (e) {
+    const err = document.getElementById('resumeError');
+    err.textContent = `⚠ Could not parse resume: ${e.message}. Try a .txt file.`;
+    err.classList.add('show');
+  } finally {
+    document.getElementById('parsing').classList.remove('show');
+  }
+}
+
+async function handleResume(input) {
+  const file = input.files[0];
+  if (!file) return;
+
+  try {
+    let text = '';
+    if (file.type === 'application/pdf') {
+      // For PDF: read as base64, send to Claude with document block
+      const base64 = await fileToBase64(file);
+      document.getElementById('parsing').classList.add('show');
+      document.getElementById('resumeStatus').classList.remove('show');
+      document.getElementById('resumeError').classList.remove('show');
+
+      const resp = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 1000,
+          messages: [{
+            role: 'user',
+            content: [
+              { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: base64 } },
+              { type: 'text', text: 'Extract the most relevant job-search keywords from this resume. Include: skills, tools, technologies, domains, certifications, job titles, and industries. Return ONLY a JSON array of strings, max 20 items. No markdown, no explanation.' }
+            ]
+          }]
+        })
+      });
+
+      const data = await resp.json();
+      if (data.error) throw new Error(data.error.message);
+      const raw = data.content?.[0]?.text || '[]';
+      resumeKeywords = JSON.parse(raw.replace(/```json|```/g, '').trim());
+
+    } else {
+      text = await file.text();
+      await parseResume(text);
+      return;
+    }
+
+    const kwField = document.getElementById('keywords');
+    if (!kwField.value.trim()) kwField.value = resumeKeywords.slice(0, 5).join(', ');
+    const wrap = document.getElementById('kwWrap');
+    wrap.innerHTML = resumeKeywords.map(k => `<span class="kw">${k}</span>`).join('');
+    document.getElementById('resumeStatus').classList.add('show');
+    document.getElementById('parsing').classList.remove('show');
+
+  } catch (e) {
+    document.getElementById('parsing').classList.remove('show');
+    const err = document.getElementById('resumeError');
+    err.textContent = `⚠ ${e.message}`;
+    err.classList.add('show');
+  }
+}
+
+function fileToBase64(file) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(r.result.split(',')[1]);
+    r.onerror = () => rej(new Error('File read failed'));
+    r.readAsDataURL(file);
+  });
+}
+
+document.getElementById('resumeFile').addEventListener('change', function() { handleResume(this); });
+
+// Drag & drop
+const zone = document.getElementById('resumeZone');
+zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag'); });
+zone.addEventListener('dragleave', () => zone.classList.remove('drag'));
+zone.addEventListener('drop', e => {
+  e.preventDefault();
+  zone.classList.remove('drag');
+  const file = e.dataTransfer.files[0];
+  if (file) {
+    const dt = new DataTransfer();
+    dt.items.add(file);
+    document.getElementById('resumeFile').files = dt.files;
+    handleResume(document.getElementById('resumeFile'));
+  }
+});
+
+// Platform card visual sync
+document.querySelectorAll('.platform-card input[type=checkbox]').forEach(cb => {
+  cb.addEventListener('change', function() {
+    const checkDiv = this.closest('.platform-card').querySelector('.platform-check');
+    const inner = this.closest('.platform-card').querySelector('.platform-inner');
+    if (this.checked) {
+      checkDiv.style.cssText = 'background:var(--accent);border-color:var(--accent);color:white';
+      inner.style.cssText = 'border-color:var(--accent);background:#fff7f4';
+    } else {
+      checkDiv.style.cssText = 'background:white;border-color:var(--rule);color:transparent';
+      inner.style.cssText = '';
+    }
+  });
+  cb.dispatchEvent(new Event('change'));
+});
+
+function toggleSelectAll() {
+  const cbs = document.querySelectorAll('.platform-grid input[type=checkbox]');
+  const allChecked = Array.from(cbs).every(c => c.checked);
+  cbs.forEach(cb => { cb.checked = !allChecked; cb.dispatchEvent(new Event('change')); });
+  document.getElementById('selectAllBtn').textContent = allChecked ? 'Select All' : 'Deselect All';
+}
+</script>
+</body>
+</html>
